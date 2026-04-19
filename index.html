@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c0c0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Politika</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Syne:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0c0f;--s1:#141418;--s2:#1c1c22;--s3:#242430;
+  --b1:rgba(255,255,255,0.06);--b2:rgba(255,255,255,0.11);--b3:rgba(255,255,255,0.18);
+  --t1:#eeecea;--t2:#8a8880;--t3:#46443f;
+  --v:#8b83f5;--vd:rgba(139,131,245,0.14);--vb:rgba(139,131,245,0.28);
+  --g:#22c98a;--gd:rgba(34,201,138,0.13);
+  --a:#f0a030;--ad:rgba(240,160,48,0.14);
+  --r:#e85040;--rd:rgba(232,80,64,0.13);
+  --rad:14px;--rads:9px;
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--t1);font-size:14px;}
+
+/* ───── ONBOARDING ───── */
+#ob{position:fixed;inset:0;z-index:900;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;text-align:center;overflow-y:auto;}
+.ob-mark{font-family:'Instrument Serif',serif;font-size:52px;margin-bottom:6px;background:linear-gradient(135deg,#eeecea 0%,#8b83f5 60%,#22c98a 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.ob-sub{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--t3);margin-bottom:44px;}
+.ob-h{font-family:'Instrument Serif',serif;font-size:30px;line-height:1.28;margin-bottom:12px;max-width:320px;}
+.ob-p{font-size:13px;color:var(--t2);line-height:1.72;max-width:300px;margin:0 auto 36px;}
+.ob-tl{font-size:11px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px;}
+.ob-chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-bottom:36px;max-width:340px;}
+.chip{padding:6px 15px;border-radius:40px;border:1px solid var(--b2);font-size:12px;color:var(--t2);cursor:pointer;transition:.15s;}
+.chip.on{border-color:var(--v);color:var(--v);background:var(--vd);}
+.ob-btn{width:100%;max-width:300px;padding:15px;border-radius:50px;border:none;background:var(--v);color:#fff;font-size:14px;font-weight:600;cursor:pointer;font-family:'Syne',sans-serif;letter-spacing:.02em;transition:.12s;}
+.ob-btn:active{transform:scale(.98);}
+
+/* ───── SHELL ───── */
+#shell{position:fixed;inset:0;display:none;flex-direction:column;}
+.topbar{flex-shrink:0;padding:14px 18px 8px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--b1);background:rgba(12,12,15,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);}
+.logo{font-family:'Instrument Serif',serif;font-size:24px;background:linear-gradient(120deg,#eeecea 0%,#8b83f5 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.pills{display:flex;gap:7px;align-items:center;}
+.xp-p{background:var(--vd);border:1px solid var(--vb);border-radius:40px;padding:4px 11px;font-size:11px;font-weight:600;color:var(--v);}
+.str-p{background:var(--ad);border:1px solid rgba(240,160,48,.28);border-radius:40px;padding:4px 10px;font-size:11px;font-weight:600;color:var(--a);}
+.xpbar{flex-shrink:0;height:2px;background:var(--s2);}
+.xpbar-f{height:100%;background:var(--v);transition:width .6s cubic-bezier(.4,0,.2,1);}
+.content{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:calc(64px + var(--safe-bottom));}
+.screen{display:none;}
+.screen.on{display:block;}
+
+/* ───── TABBAR ───── */
+.tabbar{position:absolute;bottom:0;left:0;right:0;display:flex;background:rgba(12,12,15,.95);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--b1);padding-bottom:var(--safe-bottom);}
+.tb-btn{flex:1;padding:10px 4px 11px;text-align:center;cursor:pointer;border:none;background:none;color:var(--t3);font-size:9px;letter-spacing:.06em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:'Syne',sans-serif;transition:.15s;}
+.tb-btn.on{color:var(--v);}
+.tb-icon{font-size:20px;line-height:1;}
+.tb-dot{width:4px;height:4px;border-radius:50%;background:var(--v);opacity:0;transition:.2s;}
+.tb-btn.on .tb-dot{opacity:1;}
+
+/* ───── TOAST ───── */
+#toast{position:fixed;top:68px;right:16px;background:var(--vd);border:1px solid var(--vb);color:var(--v);font-size:12px;font-weight:600;padding:6px 14px;border-radius:40px;opacity:0;transform:translateY(-6px);transition:.25s;pointer-events:none;z-index:999;}
+#toast.on{opacity:1;transform:translateY(0);}
+
+/* ───── FEED ───── */
+.flt-row{display:flex;gap:6px;padding:12px 16px 4px;overflow-x:auto;scrollbar-width:none;}
+.flt-row::-webkit-scrollbar{display:none;}
+.flt{flex-shrink:0;padding:5px 13px;border-radius:40px;border:1px solid var(--b2);background:var(--s1);color:var(--t2);font-size:11px;cursor:pointer;font-family:'Syne',sans-serif;transition:.14s;font-weight:500;}
+.flt.on{border-color:var(--v);color:var(--v);background:var(--vd);}
+.card{margin:10px 16px;background:var(--s1);border:1px solid var(--b1);border-radius:var(--rad);padding:16px;transition:.14s;animation:fadein .32s ease both;}
+.card:hover{border-color:var(--b2);}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;}
+.tag{font-size:9px;font-weight:600;padding:3px 9px;border-radius:40px;letter-spacing:.06em;text-transform:uppercase;}
+.tag-eu{background:var(--vd);color:var(--v);}
+.tag-bund{background:var(--gd);color:var(--g);}
+.tag-kom{background:var(--ad);color:var(--a);}
+.tag-open{background:var(--rd);color:var(--r);}
+.tag-done{background:var(--gd);color:var(--g);}
+.ctitle{font-size:14px;font-weight:600;line-height:1.42;margin-bottom:8px;}
+.impact{font-size:12px;line-height:1.6;padding:9px 12px 9px 14px;border-radius:0 var(--rads) var(--rads) 0;margin-bottom:12px;}
+.impact-v{border-left:2px solid var(--v);background:var(--vd);color:#c4bfff;}
+.impact-g{border-left:2px solid var(--g);background:var(--gd);color:#7de8c0;}
+.impact-a{border-left:2px solid var(--a);background:var(--ad);color:#f5c070;}
+.vrow{display:flex;gap:5px;margin-bottom:10px;}
+.vbtn{flex:1;padding:8px 3px;border-radius:var(--rads);border:1px solid var(--b2);background:var(--s2);color:var(--t2);font-size:11px;cursor:pointer;text-align:center;font-family:'Syne',sans-serif;font-weight:500;transition:.14s;}
+.vbtn:active{transform:scale(.97);}
+.vbtn.v-j{background:var(--gd);color:var(--g);border-color:rgba(34,201,138,.35);}
+.vbtn.v-n{background:var(--rd);color:var(--r);border-color:rgba(232,80,64,.35);}
+.vbtn.v-r{background:var(--vd);color:var(--v);border-color:var(--vb);}
+.pet-row{margin-top:2px;}
+.pet-meta{display:flex;justify-content:space-between;font-size:10px;color:var(--t3);margin-bottom:4px;}
+.pet-trk{height:3px;background:var(--s3);border-radius:3px;overflow:hidden;margin-bottom:5px;}
+.pet-fill{height:100%;background:var(--v);border-radius:3px;transition:width .4s;}
+.pet-cta{font-size:11px;color:var(--v);cursor:pointer;font-weight:500;}
+.pet-cta:hover{text-decoration:underline;}
+.csrc{font-size:10px;color:var(--t3);margin-top:8px;letter-spacing:.02em;}
+.card-loading{display:flex;align-items:center;gap:8px;color:var(--t3);font-size:12px;padding:16px 0;}
+.spin{width:14px;height:14px;border:1.5px solid var(--b2);border-top-color:var(--v);border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ───── QUIZ ───── */
+.qwrap{padding:16px;}
+.qprog{display:flex;gap:3px;margin-bottom:18px;}
+.qseg{flex:1;height:2px;border-radius:2px;background:var(--s3);}
+.qseg.done{background:var(--v);}
+.qseg.cur{background:rgba(139,131,245,.4);}
+.qq{font-family:'Instrument Serif',serif;font-size:22px;line-height:1.38;margin-bottom:20px;}
+.qopts{display:flex;flex-direction:column;gap:7px;margin-bottom:14px;}
+.qopt{padding:13px 15px;border-radius:var(--rads);border:1px solid var(--b2);background:var(--s1);color:var(--t1);font-size:13px;text-align:left;cursor:pointer;line-height:1.45;font-family:'Syne',sans-serif;transition:.14s;}
+.qopt:hover:not(:disabled){border-color:var(--v);background:var(--vd);}
+.qopt.ok{background:var(--gd);border-color:rgba(34,201,138,.4);color:var(--g);}
+.qopt.bad{background:var(--rd);border-color:rgba(232,80,64,.35);color:var(--r);}
+.qopt.rev{background:var(--gd);border-color:rgba(34,201,138,.3);color:var(--g);}
+.qopt:disabled{cursor:default;}
+.qfb{padding:10px 13px;border-radius:var(--rads);font-size:12px;line-height:1.55;margin-bottom:10px;display:none;}
+.qfb.on{display:block;}
+.qfb.ok{background:var(--gd);color:var(--g);border:1px solid rgba(34,201,138,.25);}
+.qfb.bad{background:var(--rd);color:var(--r);border:1px solid rgba(232,80,64,.25);}
+.qsrc{font-size:10px;color:var(--t3);margin-bottom:12px;display:none;}
+.qxp{display:none;align-items:center;gap:5px;background:var(--vd);border:1px solid var(--vb);border-radius:40px;padding:4px 12px;font-size:11px;font-weight:600;color:var(--v);margin-bottom:10px;width:fit-content;}
+.btn-next{width:100%;padding:13px;border-radius:50px;border:1px solid var(--vb);background:var(--vd);color:var(--v);font-size:13px;font-weight:600;cursor:pointer;font-family:'Syne',sans-serif;transition:.14s;display:none;}
+.btn-next:hover{background:rgba(139,131,245,.22);}
+.qresult{text-align:center;padding:36px 0;display:none;}
+.qbig{font-family:'Instrument Serif',serif;font-size:64px;color:var(--v);margin-bottom:6px;}
+.qsub{font-size:15px;color:var(--t2);margin-bottom:22px;}
+.btn-sec{padding:11px 28px;border-radius:50px;border:1px solid var(--b2);background:var(--s2);color:var(--t2);font-size:13px;cursor:pointer;font-family:'Syne',sans-serif;}
+.ai-quiz-btn{width:100%;padding:13px;border-radius:var(--rads);border:1px solid var(--vb);background:var(--vd);color:var(--v);font-size:13px;font-weight:600;cursor:pointer;font-family:'Syne',sans-serif;margin-bottom:12px;display:flex;align-items:center;justify-content:center;gap:8px;}
+
+/* ───── WAHLOMAT ───── */
+.wmwrap{padding:16px;}
+.wm-h{font-family:'Instrument Serif',serif;font-size:24px;margin-bottom:4px;}
+.wm-sub{font-size:12px;color:var(--t2);margin-bottom:18px;line-height:1.6;}
+.wm-q{background:var(--s1);border:1px solid var(--b1);border-radius:var(--rad);padding:15px;margin-bottom:10px;}
+.wm-qnum{font-size:10px;color:var(--t3);margin-bottom:4px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;}
+.wm-qtitle{font-size:13px;font-weight:600;line-height:1.42;margin-bottom:6px;}
+.wm-qctx{font-size:11px;color:var(--t2);background:var(--s2);padding:7px 10px;border-radius:var(--rads);margin-bottom:10px;line-height:1.55;}
+.wm-qsrc{font-size:10px;color:var(--t3);}
+.wm-vrow{display:flex;gap:6px;}
+.wm-vbtn{flex:1;padding:8px 4px;border-radius:var(--rads);border:1px solid var(--b2);background:var(--s2);color:var(--t2);font-size:11px;cursor:pointer;text-align:center;font-family:'Syne',sans-serif;font-weight:500;transition:.14s;}
+.wm-vbtn.wv-j{background:var(--gd);color:var(--g);border-color:rgba(34,201,138,.35);}
+.wm-vbtn.wv-n{background:var(--rd);color:var(--r);border-color:rgba(232,80,64,.35);}
+.wm-vbtn.wv-e{background:var(--vd);color:var(--v);border-color:var(--vb);}
+.wm-result{margin-top:6px;}
+.wm-rl{font-size:11px;color:var(--t3);margin-bottom:8px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;}
+.match-row{display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--s1);border:1px solid var(--b1);border-radius:var(--rads);margin-bottom:5px;}
+.match-row.top{border-color:rgba(139,131,245,.4);background:var(--vd);}
+.match-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.match-name{flex:1;font-size:12px;font-weight:600;}
+.match-bar-w{width:56px;height:3px;background:var(--s3);border-radius:3px;overflow:hidden;flex-shrink:0;}
+.match-bar{height:100%;border-radius:3px;transition:width .8s cubic-bezier(.4,0,.2,1);}
+.match-pct{font-size:11px;font-weight:600;min-width:34px;text-align:right;}
+.abg-card{background:var(--s1);border:1px solid var(--b1);border-radius:var(--rad);padding:13px 14px;margin-bottom:7px;}
+.abg-card.top{border-color:rgba(34,201,138,.35);}
+.abg-top-b{font-size:10px;background:var(--gd);color:var(--g);border:1px solid rgba(34,201,138,.3);padding:2px 8px;border-radius:40px;display:inline-block;margin-bottom:7px;font-weight:600;}
+.abg-name{font-size:13px;font-weight:600;margin-bottom:2px;}
+.abg-meta{font-size:11px;color:var(--t2);margin-bottom:6px;}
+.abg-pill{font-size:11px;font-weight:600;padding:3px 10px;border-radius:40px;display:inline-block;margin-bottom:7px;}
+.abg-votes{border-top:1px solid var(--b1);padding-top:8px;}
+.abg-vrow{display:flex;gap:6px;align-items:flex-start;padding:3px 0;font-size:11px;color:var(--t2);line-height:1.5;}
+.av-match{font-size:10px;padding:1px 7px;border-radius:40px;flex-shrink:0;}
+.av-ok{background:var(--gd);color:var(--g);}
+.av-diff{background:var(--rd);color:var(--r);}
+.wm-calc{width:100%;padding:13px;border-radius:50px;border:none;background:var(--v);color:#fff;font-size:13px;font-weight:600;cursor:pointer;font-family:'Syne',sans-serif;margin-top:10px;}
+.wm-reset{width:100%;padding:10px;border-radius:50px;border:1px solid var(--b2);background:var(--s2);color:var(--t2);font-size:12px;cursor:pointer;font-family:'Syne',sans-serif;margin-top:7px;}
+.wm-notice{font-size:11px;color:var(--t3);background:var(--s2);padding:8px 12px;border-radius:var(--rads);margin-bottom:14px;line-height:1.6;}
+
+/* ───── PETITIONEN ───── */
+.petwrap{padding:16px;}
+.sl{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);margin-bottom:10px;}
+.pcard{background:var(--s1);border:1px solid var(--b1);border-radius:var(--rad);padding:14px 15px;margin-bottom:10px;}
+.pcard.suc{border-color:rgba(34,201,138,.35);}
+.pcard-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:5px;}
+.pcard-t{font-size:13px;font-weight:600;line-height:1.42;flex:1;}
+.pst{font-size:9px;padding:3px 9px;border-radius:40px;white-space:nowrap;flex-shrink:0;font-weight:600;letter-spacing:.04em;}
+.pst-a{background:var(--vd);color:var(--v);border:1px solid var(--vb);}
+.pst-d{background:var(--gd);color:var(--g);border:1px solid rgba(34,201,138,.3);}
+.pcard-m{font-size:11px;color:var(--t3);margin-bottom:9px;}
+.ptrk{height:5px;background:var(--s3);border-radius:5px;overflow:hidden;margin-bottom:5px;}
+.pfill{height:100%;border-radius:5px;transition:width .5s;}
+.pf-v{background:var(--v);}
+.pf-g{background:var(--g);}
+.pnums{display:flex;justify-content:space-between;font-size:10px;color:var(--t3);margin-bottom:9px;}
+.btn-sign{width:100%;padding:10px;border-radius:var(--rads);border:1px solid var(--vb);background:var(--vd);color:var(--v);font-size:12px;font-weight:600;cursor:pointer;font-family:'Syne',sans-serif;transition:.14s;}
+.btn-sign.sd{background:var(--gd);color:var(--g);border-color:rgba(34,201,138,.3);cursor:default;}
+.pet-gen-wrap{background:var(--s2);border:1px solid var(--b1);border-radius:var(--rad);padding:14px;margin-top:14px;display:none;}
+.pet-gen-title{font-size:12px;font-weight:600;color:var(--v);margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.pet-gen-body{font-size:12px;color:var(--t2);line-height:1.65;margin-bottom:10px;}
+.pet-gen-src{font-size:10px;color:var(--t3);font-family:monospace;}
+.pet-gen-link{font-size:11px;color:var(--v);margin-top:8px;display:block;font-weight:600;}
+.btn-gen{width:100%;padding:10px;border-radius:var(--rads);border:1px solid rgba(34,201,138,.35);background:var(--gd);color:var(--g);font-size:12px;font-weight:600;cursor:pointer;font-family:'Syne',sans-serif;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:6px;}
+
+/* ───── PROFIL ───── */
+.prowrap{padding:16px;}
+.pro-header{display:flex;align-items:center;gap:14px;padding:16px;background:var(--s1);border:1px solid var(--b1);border-radius:var(--rad);margin-bottom:14px;}
+.pro-av{width:54px;height:54px;border-radius:50%;background:var(--vd);border:1.5px solid var(--vb);display:flex;align-items:center;justify-content:center;font-family:'Instrument Serif',serif;font-size:22px;color:var(--v);flex-shrink:0;}
+.pro-name{font-size:16px;font-weight:600;margin-bottom:2px;}
+.pro-lvl{font-size:11px;color:var(--v);font-weight:500;}
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:14px;}
+.sc{background:var(--s1);border:1px solid var(--b1);border-radius:var(--rads);padding:12px;text-align:center;}
+.sc-n{font-family:'Instrument Serif',serif;font-size:28px;margin-bottom:2px;}
+.sc-l{font-size:10px;color:var(--t3);font-weight:500;letter-spacing:.04em;}
+.rnk-row{display:flex;align-items:center;gap:9px;padding:8px 11px;background:var(--s1);border:1px solid var(--b1);border-radius:var(--rads);margin-bottom:5px;}
+.rnk-row.me{border-color:var(--vb);background:var(--vd);}
+.rnk-n{font-size:11px;color:var(--t3);width:14px;text-align:center;flex-shrink:0;}
+.rnk-av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0;}
+.rnk-name{flex:1;font-size:12px;font-weight:600;}
+.rnk-xp{font-size:11px;font-weight:600;color:var(--t2);}
+.bdg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:14px;}
+.bdg{background:var(--s1);border:1px solid var(--b1);border-radius:var(--rads);padding:12px 8px;text-align:center;}
+.bdg.e{border-color:rgba(139,131,245,.3);background:var(--vd);}
+.bdg-i{font-size:24px;margin-bottom:5px;}
+.bdg-n{font-size:10px;color:var(--t2);line-height:1.3;}
+.bdg.e .bdg-n{color:var(--v);}
+.topics-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;}
+.tp{padding:5px 13px;border-radius:40px;border:1px solid var(--b2);font-size:11px;color:var(--t2);cursor:pointer;transition:.14s;}
+.tp.on{border-color:var(--v);color:var(--v);background:var(--vd);}
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- ═══ ONBOARDING ═══ -->
+<div id="ob">
+  <div class="ob-mark">Politika</div>
+  <div class="ob-sub">Deine Politik. Deine Stimme.</div>
+  <div class="ob-h">Politik verstehen.<br>Wirklich mitbestimmen.</div>
+  <div class="ob-p">Täglich 5 Minuten — was in Berlin, Brüssel und deiner Gemeinde wirklich passiert. 100 % aus offiziellen Quellen. Kein Spin, keine Werbung.</div>
+  <div class="ob-tl">Was interessiert dich?</div>
+  <div class="ob-chips">
+    <div class="chip on" onclick="togChip(this)">Klima</div>
+    <div class="chip" onclick="togChip(this)">Wohnen</div>
+    <div class="chip on" onclick="togChip(this)">Digitales</div>
+    <div class="chip" onclick="togChip(this)">Rente</div>
+    <div class="chip" onclick="togChip(this)">Migration</div>
+    <div class="chip on" onclick="togChip(this)">Bildung</div>
+    <div class="chip" onclick="togChip(this)">Wirtschaft</div>
+    <div class="chip" onclick="togChip(this)">Demokratie</div>
+  </div>
+  <button class="ob-btn" onclick="launch()">Los geht's →</button>
+</div>
+
+<!-- ═══ SHELL ═══ -->
+<div id="shell">
+  <div class="topbar">
+    <div class="logo">Politika</div>
+    <div class="pills">
+      <div class="xp-p" id="xpD">420 XP</div>
+      <div class="str-p">🔥 <span id="strD">5</span></div>
+    </div>
+  </div>
+  <div class="xpbar"><div class="xpbar-f" id="xpbar" style="width:70%"></div></div>
+
+  <div class="content" id="content">
+
+    <!-- FEED -->
+    <div class="screen on" id="sc-feed">
+      <div class="flt-row">
+        <button class="flt on" onclick="flt('all',this)">Alle</button>
+        <button class="flt" onclick="flt('eu',this)">EU</button>
+        <button class="flt" onclick="flt('bund',this)">Bund</button>
+        <button class="flt" onclick="flt('kom',this)">Kommune</button>
+        <button class="flt" onclick="flt('open',this)">Offen</button>
+      </div>
+      <div id="feedCards"></div>
+      <div id="feedLoading" class="card-loading" style="justify-content:center;">
+        <div class="spin"></div><span>Verfahren werden geladen…</span>
+      </div>
+    </div>
+
+    <!-- QUIZ -->
+    <div class="screen" id="sc-quiz">
+      <div class="qwrap">
+        <button class="ai-quiz-btn" onclick="genAIQuiz()" id="aiQuizBtn">
+          <div class="spin" id="aiSpin" style="display:none"></div>
+          <span id="aiQuizLabel">✨ KI-Quiz aus heutigen Verfahren generieren</span>
+        </button>
+        <div id="quizArea"></div>
+      </div>
+    </div>
+
+    <!-- WAHLOMAT -->
+    <div class="screen" id="sc-wahlomat">
+      <div class="wmwrap">
+        <div class="wm-h">Dein politischer Match</div>
+        <div class="wm-sub">Basierend auf echtem Abstimmungsverhalten im Bundestag — keine Wahlprogramme, nur belegte Votes.</div>
+        <div class="wm-notice">📍 Wahlkreis Berlin · Abstimmungsdaten: Bundestag DIP · namentliche Abstimmungen 2023–2025</div>
+        <div id="wmQuestions"></div>
+        <div id="wmResult" style="display:none"></div>
+      </div>
+    </div>
+
+    <!-- PETITIONEN -->
+    <div class="screen" id="sc-petitions">
+      <div class="petwrap">
+        <div class="sl">Aktive Petitionen</div>
+        <div id="petCards"></div>
+        <div class="sl" style="margin-top:14px;">Abgeschlossen</div>
+        <div class="pcard suc">
+          <div class="pcard-hd">
+            <div class="pcard-t">Wahlalter auf 16 Jahre: Bundestag soll abstimmen</div>
+            <span class="pst pst-d">Eingereicht ✓</span>
+          </div>
+          <div class="pcard-m">Bund · Demokratie</div>
+          <div class="ptrk"><div class="pfill pf-g" style="width:100%"></div></div>
+          <div class="pnums"><span>500 Unterschriften</span><span>An Bundestag weitergeleitet</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFIL -->
+    <div class="screen" id="sc-profil">
+      <div class="prowrap">
+        <div class="pro-header">
+          <div class="pro-av">P</div>
+          <div>
+            <div class="pro-name">Politika-Nutzer:in</div>
+            <div class="pro-lvl" id="proLvl">Stufe 3 · Bundesbürger:in</div>
+          </div>
+        </div>
+        <div class="sgrid">
+          <div class="sc"><div class="sc-n" id="pStr">5</div><div class="sc-l">Tage-Serie</div></div>
+          <div class="sc"><div class="sc-n" id="pXP">420</div><div class="sc-l">Gesamt-XP</div></div>
+          <div class="sc"><div class="sc-n">3</div><div class="sc-l">Stufe</div></div>
+        </div>
+        <div class="sl">Meine Themen</div>
+        <div class="topics-row" id="proTopics"></div>
+        <div class="sl">Wochenrangliste</div>
+        <div class="rnk-row"><span class="rnk-n">1</span><div class="rnk-av" style="background:var(--ad);color:var(--a);">KL</div><span class="rnk-name">Klaus L.</span><span class="rnk-xp">1.240 XP</span></div>
+        <div class="rnk-row"><span class="rnk-n">2</span><div class="rnk-av" style="background:var(--gd);color:var(--g);">SR</div><span class="rnk-name">Sarah R.</span><span class="rnk-xp">1.105 XP</span></div>
+        <div class="rnk-row me"><span class="rnk-n" style="color:var(--v);">3</span><div class="rnk-av" style="background:var(--vd);color:var(--v);">Du</div><span class="rnk-name">Du</span><span class="rnk-xp" style="color:var(--v);" id="rnkXP">980 XP</span></div>
+        <div class="rnk-row"><span class="rnk-n">4</span><div class="rnk-av" style="background:var(--s2);color:var(--t2);">MF</div><span class="rnk-name">Maria F.</span><span class="rnk-xp">870 XP</span></div>
+        <div class="sl" style="margin-top:14px;">Abzeichen</div>
+        <div class="bdg-grid">
+          <div class="bdg e"><div class="bdg-i">🔥</div><div class="bdg-n">7-Tage-Serie</div></div>
+          <div class="bdg e"><div class="bdg-i">📜</div><div class="bdg-n">Erste Petition</div></div>
+          <div class="bdg e"><div class="bdg-i">🧠</div><div class="bdg-n">Quiz-Profi</div></div>
+          <div class="bdg"><div class="bdg-i" style="opacity:.25">🗳️</div><div class="bdg-n" style="color:var(--t3)">Erstwähler:in</div></div>
+          <div class="bdg"><div class="bdg-i" style="opacity:.25">🏛️</div><div class="bdg-n" style="color:var(--t3)">Kommunal-Ass</div></div>
+          <div class="bdg"><div class="bdg-i" style="opacity:.25">🌍</div><div class="bdg-n" style="color:var(--t3)">EU-Expert:in</div></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+
+  <div class="tabbar">
+    <button class="tb-btn on" onclick="nav('feed',this)"><div class="tb-icon">📰</div><span>Feed</span><div class="tb-dot"></div></button>
+    <button class="tb-btn" onclick="nav('quiz',this)"><div class="tb-icon">🧩</div><span>Quiz</span><div class="tb-dot"></div></button>
+    <button class="tb-btn" onclick="nav('wahlomat',this)"><div class="tb-icon">🎯</div><span>Match</span><div class="tb-dot"></div></button>
+    <button class="tb-btn" onclick="nav('petitions',this)"><div class="tb-icon">📋</div><span>Petitionen</span><div class="tb-dot"></div></button>
+    <button class="tb-btn" onclick="nav('profil',this)"><div class="tb-icon">👤</div><span>Profil</span><div class="tb-dot"></div></button>
+  </div>
+</div>
+
+<script>
+// ── CONFIG ──
+// Trage hier deinen Anthropic API-Key ein (wird nur lokal im Browser gespeichert)
+// Hole ihn kostenlos unter: console.anthropic.com
+var API_KEY = localStorage.getItem('politika_key') || '';
+if (!API_KEY) {
+  var k = prompt('Anthropic API Key für KI-Features (optional – Enter zum Überspringen):\nhttps://console.anthropic.com');
+  if (k && k.trim()) { API_KEY = k.trim(); localStorage.setItem('politika_key', API_KEY); }
+}
+
+// ── STATE ──
+var xp = 420, streak = 5;
+var userTopics = ['Klima','Digitales','Bildung'];
+var petCounts = {p1:83, p2:210};
+var petSigned = {};
+var wmVotes = {};
+var quizIdx = 0, quizScore = 0, quizAnswered = false;
+var loadedQuestions = [];
+var aiQuizData = [];
+
+// ── STATIC DATA ──
+var feedData = [
+  {id:'cbam',cat:'eu open',title:'CO₂-Grenzausgleich (CBAM): Importeure zahlen ab 2026 für Emissionen',impact:'v',impactText:'Was das für dich heißt: Deutsche Stahlwerke werden fairer behandelt — kein Wettbewerbsnachteil mehr gegenüber Billigimporten aus Ländern ohne Klimaregeln.',src:'EUR-Lex · CELEX:02023R0956-20251020',tags:['EU','Offen · läuft'],pet:{id:'p1',goal:500}},
+  {id:'ksg',cat:'bund done',title:'KSG-Novelle: Sektorenziele abgeschafft, sektorübergreifende Gesamtrechnung gilt',impact:'g',impactText:'Was das für dich heißt: Flexiblerer Klimaschutz — aber Kritiker warnen vor EU-Strafzahlungen wenn das 2030-Gesamtziel verfehlt wird.',src:'Bundestag DIP · Drucksache 20/8290',tags:['Bund','Beschlossen · 17.7.2024']},
+  {id:'renatu',cat:'eu open',title:'EU-Renaturierungsgesetz: 20 % der EU-Fläche bis 2030 wiederherstellen',impact:'v',impactText:'Was das für dich heißt: Moore, Wälder, Flüsse werden renaturiert. Sauberere Luft — aber Konflikte mit Landwirtschaft und Bauvorhaben sind programmiert.',src:'EUR-Lex · Verordnung (EU) 2024/1991',tags:['EU','Offen'],pet:{id:'p2',goal:500}},
+  {id:'wahlrecht',cat:'bund open',title:'Wahlrechtsreform: Grundmandatsklausel wieder im Gespräch',impact:'a',impactText:'Was das für dich heißt: Je nach Reform kann deine Stimme mehr oder weniger Gewicht bekommen. Das BVerfG hat noch nicht das letzte Wort.',src:'Bundestag DIP · BWahlG § 6 Abs. 3',tags:['Bund','Offen · im Ausschuss']},
+  {id:'solar',cat:'bund done',title:'Solarspitzen-Gesetz: Neue PV-Anlagen max. 60 % Einspeisung ohne Smart Meter',impact:'g',impactText:'Was das für dich heißt: Wer jetzt eine Solaranlage baut, braucht ein Smart Meter für vollen Ertrag. Bestandsanlagen bleiben unberührt.',src:'BGBl. 2025 · EEG-Novelle',tags:['Bund','Beschlossen · 25.2.2025']},
+  {id:'bebau',cat:'kom open',title:'Bebauungsplan Nordviertel: 340 Wohnungen — Bürgerbeteiligung endet 30. April',impact:'g',impactText:'Was das für dich heißt: Du kannst jetzt direkt Einwände einreichen. Jede Stellungnahme muss rechtlich geprüft werden — echtes Mitbestimmen.',src:'OParl · Gemeinderatsdrucksache 2024/0441',tags:['Kommune','Offen · Frist: 30. Apr'],pet:{id:'p2',goal:500}}
+];
+
+var wmData = [
+  {id:'cbam',title:'CO₂-Grenzausgleich (CBAM) ab 2026 umsetzen',ctx:'EU-Verordnung 2023/956. Importeure von Stahl, Aluminium, Zement zahlen CO₂-Kosten.',src:'EUR-Lex · CELEX:02023R0956',parties:{CDU:1,SPD:1,Grüne:1,FDP:1,AfD:-1,BSW:null,Linke:-1}},
+  {id:'ksg',title:'KSG-Novelle: Sektorenziele durch Gesamtrechnung ersetzen',ctx:'Bundestag 26.4.2024. Koalition dafür, CDU/CSU, AfD, Linke dagegen.',src:'Bundestag DIP · Drucksache 20/8290',parties:{CDU:-1,SPD:1,Grüne:1,FDP:1,AfD:-1,BSW:null,Linke:-1}},
+  {id:'renatu',title:'EU-Renaturierungsgesetz unterstützen',ctx:'EU-Parlament 27.6.2024 knapp angenommen. CDU/CSU und AfD dagegen.',src:'EUR-Lex · (EU) 2024/1991',parties:{CDU:-1,SPD:1,Grüne:1,FDP:0,AfD:-1,BSW:null,Linke:1}},
+  {id:'solar',title:'Solarspitzen-Gesetz (EEG-Novelle) verabschieden',ctx:'In Kraft seit 25.2.2025. CDU enthielt sich, AfD dagegen.',src:'BGBl. 2025 · EEG-Novelle',parties:{CDU:0,SPD:1,Grüne:1,FDP:1,AfD:-1,BSW:null,Linke:0}}
+];
+
+var partyCfg = {
+  CDU:{color:'#888780'},SPD:{color:'#E24B4A'},Grüne:{color:'#22c98a'},
+  FDP:{color:'#f0a030'},AfD:{color:'#5b8fd6'},BSW:{color:'#d45080'},Linke:{color:'#e05a80'}
+};
+
+var abg = [
+  {name:'Dr. Nina Stahr',party:'Grüne',wk:'WK 84 Berlin-Pankow',av:'NS',avBg:'rgba(34,201,138,.2)',avCol:'#22c98a',
+   votes:{cbam:1,ksg:1,renatu:1,solar:1},themes:['Bildung','Klima']},
+  {name:'Dr. Jan-Marco Luczak',party:'CDU',wk:'WK 86 Berlin-Tempelhof',av:'JL',avBg:'rgba(136,135,128,.2)',avCol:'#888780',
+   votes:{cbam:1,ksg:-1,renatu:-1,solar:0},themes:['Recht','Wohnen']},
+  {name:'Beatrix von Storch',party:'AfD',wk:'WK 83 Berlin-Mitte',av:'BS',avBg:'rgba(91,143,214,.2)',avCol:'#5b8fd6',
+   votes:{cbam:-1,ksg:-1,renatu:-1,solar:-1},themes:['Migration','Familie']},
+  {name:'Klaus Mindrup',party:'SPD',wk:'WK 83 Berlin-Mitte',av:'KM',avBg:'rgba(232,80,64,.2)',avCol:'#E24B4A',
+   votes:{cbam:1,ksg:1,renatu:1,solar:1},themes:['Klima','Energie']}
+];
+
+var staticQuiz = [
+  {q:'Was regelt CBAM ab 2026?',opts:['CO₂-Kosten für Importeure','Subventionen für Solaranlagen','Emissionsrechte für Kraftwerke','Steuern auf Flugzeuge'],correct:0,src:'EUR-Lex · CELEX:02023R0956',xp:20},
+  {q:'Welches Ziel setzt das EU-Renaturierungsgesetz bis 2030?',opts:['10 % der Landfläche','20 % der EU-Landfläche','Alle Moore schützen','Nur Küstengebiete'],correct:1,src:'EUR-Lex · (EU) 2024/1991',xp:20},
+  {q:'Was beschloss der Bundestag mit der KSG-Novelle 2024?',opts:['Strengere Sektorziele','Abschaffung der Sektorziele','Klimaneutralität bis 2040','CO₂-Steuer für Haushalte'],correct:1,src:'Bundestag DIP · Drucksache 20/8290',xp:25},
+  {q:'Wann trat das Solarspitzen-Gesetz in Kraft?',opts:['Januar 2024','Februar 2025','Juni 2025','Januar 2026'],correct:1,src:'BGBl. 2025 · EEG-Novelle',xp:20},
+  {q:'Was ist die Grundmandatsklausel?',opts:['Briefwahl-Regelung','Einzug mit 3 Direktmandaten','Mindestanzahl Abgeordnete','Koalitionsregelung'],correct:1,src:'BWahlG § 6 Abs. 3',xp:25}
+];
+
+// ── INIT ──
+function togChip(el){ el.classList.toggle('on'); }
+
+function launch(){
+  document.querySelectorAll('#ob .chip.on').forEach(c => userTopics.includes(c.textContent) ? null : userTopics.push(c.textContent));
+  document.getElementById('ob').style.display = 'none';
+  document.getElementById('shell').style.display = 'flex';
+  buildFeed(); buildWM(); buildPetitions(); buildProfile();
+  if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+}
+
+// ── NAVIGATION ──
+function nav(id, btn){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.tb-btn').forEach(b=>b.classList.remove('on'));
+  document.getElementById('sc-'+id).classList.add('on');
+  btn.classList.add('on');
+  document.getElementById('content').scrollTop = 0;
+  if(id==='quiz' && loadedQuestions.length===0) initQuiz();
+}
+
+// ── XP ──
+function addXP(pts, label){
+  xp += pts;
+  var t = document.getElementById('toast');
+  t.textContent = '+'+pts+' XP'+(label?' · '+label:'');
+  t.classList.add('on');
+  setTimeout(()=>t.classList.remove('on'), 1700);
+  document.getElementById('xpD').textContent = xp+' XP';
+  document.getElementById('pXP').textContent = xp;
+  var pct = Math.min(Math.round((xp-420)/180*30+70),100);
+  document.getElementById('xpbar').style.width = pct+'%';
+}
+
+// ── FEED ──
+function buildFeed(){
+  var container = document.getElementById('feedCards');
+  container.innerHTML = '';
+  feedData.forEach((d,i) => {
+    var tagHtml = d.tags.map(t => {
+      var cls = t.includes('EU')?'tag-eu':t.includes('Bund')?'tag-bund':t.includes('Kommun')||t.includes('WK')?'tag-kom':t.includes('Offen')?'tag-open':'tag-done';
+      return '<span class="tag '+cls+'">'+t+'</span>';
+    }).join('');
+    var impCls = d.impact==='g'?'impact-g':d.impact==='a'?'impact-a':'impact-v';
+    var voteHtml = d.cat.includes('open') ? '<div class="vrow"><button class="vbtn" onclick="castVote(this,\'j\')">👍 Gut</button><button class="vbtn" onclick="castVote(this,\'n\')">👎 Nicht gut</button><button class="vbtn" onclick="castVote(this,\'r\')">💬 Reden</button></div>' : '';
+    var petHtml = '';
+    if(d.pet){
+      var cnt = petCounts[d.pet.id]||0;
+      var pct = Math.round(cnt/d.pet.goal*100);
+      petHtml = '<div class="pet-row"><div class="pet-meta"><span>Petition-Schwelle</span><span id="fc-'+d.pet.id+'">'+cnt+' / '+d.pet.goal+'</span></div><div class="pet-trk"><div class="pet-fill" id="ff-'+d.pet.id+'" style="width:'+pct+'%"></div></div><div class="pet-cta" onclick="feedSign(\''+d.pet.id+'\','+d.pet.goal+')">→ Mitzeichnen</div></div>';
+    }
+    var el = document.createElement('div');
+    el.className='card'; el.dataset.cat=d.cat;
+    el.style.animationDelay=(i*0.06)+'s';
+    el.innerHTML='<div class="tags">'+tagHtml+'</div><div class="ctitle">'+d.title+'</div><div class="impact '+impCls+'">'+d.impactText+'</div>'+voteHtml+petHtml+'<div class="csrc">Quelle: '+d.src+'</div>';
+    container.appendChild(el);
+  });
+  document.getElementById('feedLoading').style.display='none';
+}
+
+function flt(cat, btn){
+  document.querySelectorAll('.flt').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('#feedCards .card').forEach(c=>{
+    c.style.display = (cat==='all'||c.dataset.cat.includes(cat))?'':'none';
+  });
+}
+
+function castVote(btn, type){
+  var row = btn.parentElement;
+  row.querySelectorAll('.vbtn').forEach(b=>b.classList.remove('v-j','v-n','v-r'));
+  btn.classList.add(type==='j'?'v-j':type==='n'?'v-n':'v-r');
+  addXP(5,'Abstimmung');
+}
+
+function feedSign(petId, goal){
+  petCounts[petId] = (petCounts[petId]||0)+1;
+  var n = petCounts[petId];
+  var pct = Math.round(n/goal*100);
+  var el1=document.getElementById('fc-'+petId), el2=document.getElementById('ff-'+petId);
+  if(el1) el1.textContent=n+' / '+goal;
+  if(el2) el2.style.width=pct+'%';
+  addXP(10,'Mitgezeichnet');
+}
+
+// ── QUIZ ──
+function initQuiz(){
+  loadedQuestions = staticQuiz.slice();
+  quizIdx=0; quizScore=0; quizAnswered=false;
+  renderQuiz();
+}
+
+function renderQuiz(){
+  var c = document.getElementById('quizArea');
+  if(quizIdx >= loadedQuestions.length){
+    c.innerHTML='<div class="qresult" style="display:block"><div class="qbig">'+quizScore+'/'+loadedQuestions.length+'</div><div class="qsub">'+Math.round(quizScore/loadedQuestions.length*100)+' % richtig · '+quizScore*20+' XP verdient</div><button class="btn-sec" onclick="restartQuiz()">Nochmal</button></div>';
+    return;
+  }
+  var d=loadedQuestions[quizIdx];
+  var prog=''; for(var i=0;i<loadedQuestions.length;i++) prog+='<div class="qseg '+(i<quizIdx?'done':i===quizIdx?'cur':'')+'"></div>';
+  var opts=''; d.opts.forEach((o,i)=>opts+='<button class="qopt" onclick="answerQ(this,'+i+')">'+o+'</button>');
+  c.innerHTML='<div class="qprog">'+prog+'</div><div class="qq">'+d.q+'</div><div class="qopts">'+opts+'</div><div class="qxp" id="qxp">+'+d.xp+' XP</div><div class="qfb" id="qfb"></div><div class="qsrc" id="qsrc">'+d.src+'</div><button class="btn-next" id="qnxt" onclick="nextQ()">Weiter →</button>';
+  quizAnswered=false;
+}
+
+function answerQ(btn, idx){
+  if(quizAnswered) return;
+  quizAnswered=true;
+  var d=loadedQuestions[quizIdx];
+  document.querySelectorAll('.qopt').forEach(o=>o.disabled=true);
+  var fb=document.getElementById('qfb'), xpEl=document.getElementById('qxp');
+  if(idx===d.correct){
+    btn.classList.add('ok'); fb.className='qfb on ok'; fb.textContent='Richtig! '+d.xp+' XP verdient.';
+    xpEl.style.display='inline-flex'; quizScore++; addXP(d.xp,'Quiz richtig');
+  } else {
+    btn.classList.add('bad');
+    document.querySelectorAll('.qopt')[d.correct].classList.add('rev');
+    fb.className='qfb on bad'; fb.textContent='Leider falsch. Richtige Antwort ist grün markiert.';
+  }
+  document.getElementById('qsrc').style.display='block';
+  document.getElementById('qnxt').style.display='block';
+}
+
+function nextQ(){ quizIdx++; quizAnswered=false; renderQuiz(); }
+function restartQuiz(){ quizIdx=0; quizScore=0; quizAnswered=false; renderQuiz(); }
+
+// ── AI QUIZ GENERATOR ──
+async function genAIQuiz(){
+  if(!API_KEY){ alert('Kein API-Key gespeichert. Starte die App neu und gib deinen Anthropic Key ein.'); return; }
+  var btn=document.getElementById('aiQuizBtn'), lbl=document.getElementById('aiQuizLabel'), sp=document.getElementById('aiSpin');
+  btn.disabled=true; sp.style.display='block'; lbl.textContent='KI generiert Quiz…';
+  var verfahren = feedData.map(d=>d.title+' ('+d.src+')').join('\n');
+  try {
+    var resp = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':API_KEY,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1200,
+        messages:[{role:'user',content:'Erstelle 4 Quizfragen auf Deutsch zu diesen aktuellen Verfahren. Antworte NUR als JSON-Array, kein Markdown:\n\n'+verfahren+'\n\nFormat: [{"q":"Frage","opts":["A","B","C","D"],"correct":0,"src":"Quelle","xp":20}]'}]
+      })
+    });
+    var data = await resp.json();
+    var text = data.content.map(c=>c.text||'').join('');
+    var clean = text.replace(/```json|```/g,'').trim();
+    var parsed = JSON.parse(clean);
+    if(Array.isArray(parsed) && parsed.length>0){
+      loadedQuestions = parsed; quizIdx=0; quizScore=0; quizAnswered=false;
+      renderQuiz(); addXP(5,'KI-Quiz geladen');
+      lbl.textContent='✨ KI-Quiz aus heutigen Verfahren generieren';
+    }
+  } catch(e){
+    lbl.textContent='Fehler — statisches Quiz wird gezeigt';
+    initQuiz();
+  }
+  sp.style.display='none'; btn.disabled=false;
+}
+
+// ── WAHLOMAT ──
+function buildWM(){
+  var c=document.getElementById('wmQuestions');
+  c.innerHTML='';
+  wmData.forEach((d,i)=>{
+    var el=document.createElement('div');
+    el.className='wm-q';
+    var cur=wmVotes[d.id];
+    el.innerHTML='<div class="wm-qnum">These '+(i+1)+' von '+wmData.length+'</div>'
+      +'<div class="wm-qtitle">'+d.title+'</div>'
+      +'<div class="wm-qctx">'+d.ctx+'<br><span class="wm-qsrc">'+d.src+'</span></div>'
+      +'<div class="wm-vrow">'
+      +'<button class="wm-vbtn'+(cur===1?' wv-j':'')+'" onclick="wmVote(\''+d.id+'\',1,this)">👍 Dafür</button>'
+      +'<button class="wm-vbtn'+(cur===-1?' wv-n':'')+'" onclick="wmVote(\''+d.id+'\',-1,this)">👎 Dagegen</button>'
+      +'<button class="wm-vbtn'+(cur===0?' wv-e':'')+'" onclick="wmVote(\''+d.id+'\',0,this)">— Neutral</button>'
+      +'</div>';
+    c.appendChild(el);
+  });
+  c.innerHTML += '<button class="wm-calc" onclick="calcWM()">Match berechnen →</button>';
+  if(Object.keys(wmVotes).length>0) showWMResult();
+}
+
+function wmVote(id, val, btn){
+  wmVotes[id]=val;
+  var row=btn.parentElement;
+  row.querySelectorAll('.wm-vbtn').forEach(b=>b.classList.remove('wv-j','wv-n','wv-e'));
+  btn.classList.add(val===1?'wv-j':val===-1?'wv-n':'wv-e');
+  addXP(3,'Wahlomat');
+}
+
+function calcWM(){
+  if(Object.keys(wmVotes).length===0){ alert('Bitte stimme zuerst zu mindestens einer These ab.'); return; }
+  showWMResult();
+}
+
+function calcMatch(party){
+  var agree=0,total=0;
+  wmData.forEach(d=>{
+    var u=wmVotes[d.id], p=d.parties[party];
+    if(u===undefined||p===null||p===undefined) return;
+    if(u===0||p===0) return;
+    total++; if(u===p) agree++;
+  });
+  return total===0?null:Math.round(agree/total*100);
+}
+
+function showWMResult(){
+  var res=document.getElementById('wmResult');
+  var parties=Object.keys(partyCfg).map(k=>({name:k,pct:calcMatch(k),color:partyCfg[k].color})).filter(p=>p.pct!==null).sort((a,b)=>b.pct-a.pct);
+  var noData=Object.keys(partyCfg).filter(k=>calcMatch(k)===null);
+
+  var html='<div class="wm-result">';
+  html+='<div class="wm-rl">Parteien-Match · basierend auf Abstimmungsverhalten</div>';
+  parties.forEach((p,i)=>{
+    html+='<div class="match-row'+(i===0?' top':'')+'"><div class="match-dot" style="background:'+p.color+';opacity:.85"></div>'
+      +'<div class="match-name">'+(i===0?'<span style="font-size:10px;color:var(--v);margin-right:4px;">★</span>':'')+p.name+'</div>'
+      +'<div class="match-bar-w"><div class="match-bar" style="width:'+p.pct+'%;background:'+p.color+';opacity:.75"></div></div>'
+      +'<div class="match-pct" style="color:'+p.color+'">'+p.pct+' %</div></div>';
+  });
+  if(noData.length) html+='<div style="font-size:11px;color:var(--t3);padding:6px 0;">Kein Match: '+noData.join(', ')+' (keine gemeinsamen Abstimmungen)</div>';
+
+  var abgScored=abg.map(a=>{
+    var agree=0,tot=0;
+    wmData.forEach(d=>{
+      var u=wmVotes[d.id], p=a.votes[d.id];
+      if(u===undefined||p===undefined) return;
+      if(u===0||p===0) return;
+      tot++; if(u===p) agree++;
+    });
+    return {...a, pct:tot===0?null:Math.round(agree/tot*100), tot};
+  }).filter(a=>a.pct!==null).sort((a,b)=>b.pct-a.pct);
+
+  html+='<div class="wm-rl" style="margin-top:14px;">Abgeordnete in Berlin</div>';
+  abgScored.forEach((a,i)=>{
+    var vrows=wmData.map(d=>{
+      var u=wmVotes[d.id], p=a.votes[d.id];
+      if(u===undefined||p===undefined) return '';
+      var ul=u===1?'👍':u===-1?'👎':'—', pl=p===1?'Dafür':p===-1?'Dagegen':'Enthaltung';
+      var match=(u===0||p===0)?'neu':(u===p?'ok':'diff');
+      var pillCls=match==='ok'?'av-ok':match==='diff'?'av-diff':'';
+      var pillTxt=match==='ok'?'✓ stimmt überein':match==='diff'?'✗ unterschiedlich':'kein Match';
+      return '<div class="abg-vrow"><span style="flex-shrink:0">'+ul+'</span><span style="flex:1">'+d.title.substring(0,48)+'…</span>'+(pillCls?'<span class="av-match '+pillCls+'">'+pl+'</span>':'')+'</div>';
+    }).join('');
+    var matchPct=a.pct;
+    var pillBg=i===0?'background:var(--gd);color:var(--g);':'background:var(--s3);color:var(--t2);';
+    html+='<div class="abg-card'+(i===0?' top':'')+'"><div>'
+      +(i===0?'<div class="abg-top-b">Nächster Match</div>':'')
+      +'<div class="abg-name">'+a.name+'</div><div class="abg-meta">'+a.party+' · '+a.wk+'</div>'
+      +'<span class="abg-pill" style="'+pillBg+'">'+matchPct+' % · '+a.tot+' Abstimmungen</span>'
+      +'<div class="abg-votes">'+vrows+'</div>'
+      +'</div></div>';
+  });
+  html+='<div style="font-size:10px;color:var(--t3);margin-top:12px;line-height:1.6;">Methode: Nur belegtes Abstimmungsverhalten aus Bundestag-DIP. Enthaltungen und fehlende Votes werden nicht gewertet.</div>';
+  html+='<button class="wm-reset" onclick="wmVotes={};buildWM();document.getElementById(\'wmResult\').style.display=\'none\'">Nochmal abstimmen</button>';
+  html+='</div>';
+  res.innerHTML=html;
+  res.style.display='block';
+  setTimeout(()=>{ document.querySelectorAll('.match-bar').forEach(b=>{var w=b.style.width;b.style.width='0';setTimeout(()=>b.style.width=w,60);}); },100);
+}
+
+// ── PETITIONEN ──
+function buildPetitions(){
+  var c=document.getElementById('petCards');
+  c.innerHTML='';
+  var pets=[
+    {id:'p1',title:'CO₂-Grenzausgleich stärken: Keine Ausnahmen für Großimporteure',meta:'EU · Klima · gestartet vor 3 Tagen',goal:500},
+    {id:'p2',title:'Nordviertel: Mehr Grünfläche statt Parkplätze im Bebauungsplan',meta:'Kommune · Wohnen · gestartet vor 8 Tagen',goal:500}
+  ];
+  pets.forEach(p=>{
+    var n=petCounts[p.id]||0, pct=Math.round(n/p.goal*100);
+    var signed=petSigned[p.id];
+    var genId='gen-'+p.id;
+    var el=document.createElement('div');
+    el.className='pcard'; el.id='pcard-'+p.id;
+    el.innerHTML='<div class="pcard-hd"><div class="pcard-t">'+p.title+'</div><span class="pst pst-a">Aktiv</span></div>'
+      +'<div class="pcard-m">'+p.meta+'</div>'
+      +'<div class="ptrk"><div class="pfill pf-v" id="pb-'+p.id+'" style="width:'+pct+'%"></div></div>'
+      +'<div class="pnums"><span id="pn-'+p.id+'">'+n+' Unterschriften</span><span>Ziel: '+p.goal+'</span></div>'
+      +'<button class="btn-sign'+(signed?' sd':'')+'" id="ps-'+p.id+'" onclick="signPet(\''+p.id+'\','+p.goal+')">'+( signed?'Unterzeichnet ✓':'Mitzeichnen')+'</button>'
+      +'<div class="pet-gen-wrap" id="'+genId+'"></div>';
+    c.appendChild(el);
+    if(pct>=50){
+      var genEl=el.querySelector('#'+genId);
+      genEl.style.display='block';
+      genEl.innerHTML='<div class="pet-gen-title">✨ 50 % erreicht — Petition-Entwurf</div>'
+        +'<div class="pet-gen-body">Der Bundestag möge beschließen, die EU-Verordnung (EU) 2023/956 über den CO₂-Grenzausgleich konsequent und ohne Ausnahmen umzusetzen. Über '+n+' Bürgerinnen und Bürger haben für eine stärkere Umsetzung gestimmt. Der CBAM schützt europäische Industrie vor unfairem Wettbewerb aus Ländern ohne vergleichbare Klimaregeln.</div>'
+        +'<div class="pet-gen-src">Quelle: EUR-Lex CELEX:02023R0956 · Politika-Votes: '+n+'</div>'
+        +'<a class="pet-gen-link" href="https://epetitionen.bundestag.de" target="_blank">→ Einreichen auf epetitionen.bundestag.de</a>';
+    }
+  });
+}
+
+function signPet(id, goal){
+  if(petSigned[id]) return;
+  petSigned[id]=true;
+  petCounts[id]=(petCounts[id]||0)+1;
+  var n=petCounts[id], pct=Math.round(n/goal*100);
+  var pb=document.getElementById('pb-'+id), pn=document.getElementById('pn-'+id), ps=document.getElementById('ps-'+id);
+  if(pb) pb.style.width=pct+'%';
+  if(pn) pn.textContent=n+' Unterschriften';
+  if(ps){ps.textContent='Unterzeichnet ✓'; ps.classList.add('sd');}
+  addXP(15,'Petition mitgezeichnet');
+  if(n>=goal/2) buildPetitions();
+  feedSign(id, goal);
+}
+
+// ── PROFIL ──
+function buildProfile(){
+  var row=document.getElementById('proTopics');
+  row.innerHTML='';
+  ['Klima','Wohnen','Digitales','Rente','Migration','Bildung','Wirtschaft','Demokratie'].forEach(t=>{
+    var el=document.createElement('div');
+    el.className='tp'+(userTopics.includes(t)?' on':'');
+    el.textContent=t;
+    el.onclick=()=>{
+      el.classList.toggle('on');
+      if(el.classList.contains('on')) userTopics.push(t);
+      else userTopics.splice(userTopics.indexOf(t),1);
+    };
+    row.appendChild(el);
+  });
+}
+</script>
+</body>
+</html>
